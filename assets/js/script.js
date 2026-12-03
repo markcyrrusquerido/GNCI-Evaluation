@@ -142,6 +142,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const STORAGE_KEY = "gnci_saved_student_id";
     const SESSION_KEY = "gnci_current_student_name";
     let csrfToken = "";
+    const API_BASE =
+        window.location.port === "3000"
+            ? "/api"
+            : "http://127.0.0.1:3000/api";
 
     async function parseApiResponse(response) {
         const responseText = await response.text();
@@ -149,9 +153,8 @@ document.addEventListener("DOMContentLoaded", function () {
             return JSON.parse(responseText);
         } catch (_error) {
             throw new Error(
-                "The API returned HTML instead of JSON. Open the site through XAMPP Apache at " +
-                "http://localhost/gnc%20teacher%20evaluation/pages/login.php, not VS Code Live Server or file://. " +
-                "If you are already using XAMPP, check the Apache/PHP error log."
+                "The server returned HTML instead of JSON. Start the JavaScript server with " +
+                "npm start and open http://127.0.0.1:3000/login."
             );
         }
     }
@@ -177,9 +180,9 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         }
 
-        const response = await fetch("../api/api.php?" + query.toString(), {
+        const response = await fetch(API_BASE + "?" + query.toString(), {
             method: method,
-            credentials: "same-origin",
+            credentials: "include",
             headers: headers,
             body: options.body === undefined
                 ? undefined
@@ -196,8 +199,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 method !== "GET" &&
                 !csrfRetry
             ) {
-                const statusResponse = await fetch("../api/api.php?action=status", {
-                    credentials: "same-origin",
+                const statusResponse = await fetch(API_BASE + "?action=status", {
+                    credentials: "include",
                     headers: { "Accept": "application/json" }
                 });
                 const statusResult = await parseApiResponse(statusResponse);
@@ -427,7 +430,7 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        window.location.href = "index.php";
+        window.location.href = "/index.html";
     }
 
 
@@ -658,11 +661,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 } catch (error) {
                     console.error("Unable to clear the student session.", error);
                 }
-                window.location.href = "login.php";
+                window.location.href = "/login.html";
             })
             .catch(function (error) {
                 if (error.message.includes("Student sign-in")) {
-                    window.location.href = "login.php";
+                    window.location.href = "/login.html";
                     return;
                 }
                 if (studentAccountMessage) {
@@ -745,7 +748,7 @@ document.addEventListener("DOMContentLoaded", function () {
     ===================================================== */
 
     viewDepartmentButton?.addEventListener("click", function (event) {
-        window.location.href = "department.php";
+        window.location.href = "/department.html";
     });
 
 
@@ -1304,7 +1307,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     "You have not submitted feedback for this instructor yet.";
                 const action = document.createElement("a");
                 action.className = "my-evaluation-action";
-                action.href = "faculty.php";
+                action.href = "/faculty.html";
                 action.textContent = "Evaluate faculty";
                 const arrow = document.createElement("span");
                 arrow.setAttribute("aria-hidden", "true");
@@ -1769,7 +1772,7 @@ document.addEventListener("DOMContentLoaded", function () {
             })
             .catch(function (error) {
                 if (error.message.includes("Student sign-in")) {
-                    window.location.replace("login.php");
+                    window.location.replace("/login.html");
                     return;
                 }
                 if (facultyEmpty) {
@@ -1785,7 +1788,7 @@ document.addEventListener("DOMContentLoaded", function () {
             .then(function (status) {
                 csrfToken = status.csrfToken;
                 if (status.role !== "student") {
-                    window.location.replace("login.php");
+                    window.location.replace("/login.html");
                     return;
                 }
                 if (status.student) updateStudentProfileDisplay(status.student);
@@ -2692,7 +2695,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (!currentStudentName) {
-            window.location.replace("login.php");
+            window.location.replace("/login.html");
             return;
         }
 
@@ -2727,7 +2730,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 })
                 .catch(function (error) {
                     if (error.message.includes("Student sign-in")) {
-                        window.location.replace("login.php");
+                        window.location.replace("/login.html");
                     } else {
                         console.error("Unable to load evaluation progress.", error);
                     }
@@ -2738,7 +2741,7 @@ document.addEventListener("DOMContentLoaded", function () {
             apiRequest("status")
                 .then(function (status) {
                     if (status.role !== "student") {
-                        window.location.replace("login.php");
+                        window.location.replace("/login.html");
                         return null;
                     }
                     csrfToken = status.csrfToken;
@@ -2753,7 +2756,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 })
                 .catch(function (error) {
                     if (error.message.includes("Student sign-in")) {
-                        window.location.replace("login.php");
+                        window.location.replace("/login.html");
                         return;
                     }
                     console.error("Unable to load your evaluations.", error);
